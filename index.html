@@ -104,7 +104,7 @@ function result(v){const r=score(),n=T.items.length;app.innerHTML='';
   const others=x.n.filter(j=>j!=x.w).map(j=>`<li><b>${Q[j].w}</b>: ${Q[j].d}</li>`).join('');
   app.append(el(`<div class="m">Q${k+1} · ${q.c}</div><b>${x.s}</b><div>Your answer: <span class="${ok?'ok':'bad'}">${a===null?'Not attempted':x.o[a]}</span></div><div>Correct: <span class="ok">${x.o[x.a]}</span></div>${x.f==3?`<div>Sahi jodi: <b>${q.w}</b> — ${q.d}</div>`:''}<div class="m">Source (${q.w}): ${q.y}</div><details><summary class="m">Related words</summary><ul>${others}</ul></details>`,'card'))})}
 /* ---- SSC CGL style CBT screen ---- */
-const LOGO='<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" style="vertical-align:middle;margin-right:8px"><rect width="34" height="34" rx="8" fill="#f2a93b"/><path d="M9 18l5 5 11-12" fill="none" stroke="#17202b" stroke-width="4"/></svg>';
+const LOGO='<svg width="44" height="44" viewBox="0 0 100 100" role="img" aria-label="OWS Practice logo" style="vertical-align:middle;margin-right:8px"><circle cx="50" cy="50" r="49" fill="#d9a520"/><circle cx="50" cy="50" r="45" fill="#0f2f57"/><circle cx="50" cy="50" r="31" fill="#fff"/><path id="lt" d="M13 50a37 37 0 0 1 74 0" fill="none"/><path id="lb" d="M8 50a42 42 0 0 0 84 0" fill="none"/><g fill="#fff" font-family="Arial,sans-serif" font-weight="700" font-size="10.5" text-anchor="middle" letter-spacing="1"><text><textPath href="#lt" startOffset="50%">OWS PRACTICE</textPath></text><text><textPath href="#lb" startOffset="50%">UNOFFICIAL</textPath></text></g><path d="M28 40q11-5 22 3q11-8 22-3v26q-11-4-22 3q-11-7-22-3z" fill="#1f77c8"/><path d="M50 43v26" stroke="#fff" stroke-width="2"/><path d="M39 50l9 10 20-24" fill="none" stroke="#d9a520" stroke-width="6" stroke-linecap="round"/></svg>';
 const css=document.createElement('style');css.textContent=`
 body.cbt{background:#fff;color:#111}body.cbt #app{max-width:1060px;padding:0 0 120px}
 .hd{background:#2f4f6f;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.9rem}
@@ -165,5 +165,12 @@ home=function(){clearInterval(timer);cbt(true);app.innerHTML='';
  const r=el('<h2>Random CGL Mock</h2>','card');r.append(btn('Start Random Mock',()=>begin('CGL Random Mock',shuf(ALL).slice(0,25).map(hardq),null,null,900),'sv'));app.append(r);
  const c=el('<h2>Full syllabus mocks</h2><div class="m">Saare mocks do to har word kam se kam ek baar aayega.</div>','card'),g=el('','grid');
  for(let k=0;k<NM;k++)g.append(btn('Mock '+(k+1)+(best['c'+k]!=null?' · '+best['c'+k]:''),()=>mock(k)));c.append(g);app.append(c);scrollTo(0,0)};
+/* extra mocks 113+ : same words, fixed new option sets */
+const XM=4000;
+const xq=m=>{const r=m/NM|0;return shuf(mockIds(m%NM),rng(m+5)).map((i,k)=>{const l=combos(i,0);return build(i,0,l[r%l.length],rng(m*31+k))})};
+const baseHome=home;
+home=function(){baseHome();const c=el(`<h2>Aur mocks (${NM+1}–${XM})</h2><div class="m">Wahi ${Q.length} words, badle hue options aur mix.</div>`,'card'),inp=document.createElement('input'),r=el('','row');
+ inp.type='number';inp.min=NM+1;inp.max=XM;inp.value=NM+1;inp.setAttribute('aria-label','Mock number');inp.style.cssText='width:120px;font:inherit;padding:8px;border:1px solid #b8c4d0;border-radius:3px';
+ r.append(inp,btn('Start mock',()=>{const n=Math.max(NM+1,Math.min(XM,parseInt(inp.value)||NM+1));begin('CGL Mock '+n,xq(n-1),null,null,900)},'sv'));c.append(r);app.insertBefore(c,app.lastChild)};
 home();
 </script></body></html>
