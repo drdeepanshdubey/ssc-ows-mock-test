@@ -57,7 +57,7 @@ function pts(s){
   P.push(`<b>${esc(q.w)}</b> ke saare synonyms: ${syn.map(esc).join(', ')}.`);
   P.push(rev?`<b>${esc(s.s)}</b> ka synonym <b>${esc(q.w)}</b> hai, isliye answer wahi hai.`:`<b>${esc(q.w)}</b> aur <b>${esc(ans)}</b> same meaning ke words hain.`);
   s.o.forEach((o,k)=>{if(k==s.a)return;const j=oth.find(j=>Q[j].w==o||(SY[Q[j].w]||[]).includes(o));
-   P.push(j!=null?`<b>${esc(o)}</b> ${Q[j].w==o?'khud word hai':'<b>'+esc(Q[j].w)+'</b> ka synonym hai'} (meaning: ${esc(mean(Q[j]))}). <b>${esc(s.s)}</b> se match nahi.`:`<b>${esc(o)}</b> <b>${esc(s.s)}</b> ka synonym nahi hai.`)})}
+   P.push(j!=null?`<b>${esc(o)}</b> ${Q[j].w==o?'khud word hai':'<b>'+esc(Q[j].w)+'</b> ka synonym hai'} ${mean(Q[j])?' (meaning: '+esc(mean(Q[j]))+')':''}. <b>${esc(s.s)}</b> se match nahi.`:`<b>${esc(o)}</b> <b>${esc(s.s)}</b> ka synonym nahi hai.`)})}
  const sr=srcOf(q);P.push(`<span class="m">Category: ${esc(q.c)} · Source: ${esc(sr.s)}${sr.n?' · Note: '+esc(sr.n):''}</span>`);
  return'<ul class="pts">'+P.map(x=>'<li>'+x+'</li>').join('')+'</ul>'}
 
@@ -151,7 +151,7 @@ function enhance(){
  if(hd&&!app.querySelector('.cand')){hd.insertAdjacentHTML('afterend',`<div class="cand"><span class="av">${esc(nm()[0]||'C').toUpperCase()}</span><span><b>${esc(nm())}</b><br><span class="m2">Candidate</span></span><span class="sp"></span><span class="m2">English Language · MCQ</span></div>`)}
  if(!T.practice)return;const i=T.cur,x=T.items[i],bar=app.querySelector('.bar');if(!bar)return;
  bar.insertBefore(btn('Check Answer',()=>{if(T.tmp!=null){T.ans[i]=T.tmp}T.rv=T.rv||[];T.rv[i]=true;draw()},'sv'),bar.firstChild);
- if(T.rv&&T.rv[i]){const a=T.ans[i],ok=a===x.a;app.insertBefore(el(`<b class="${a==null?'':ok?'ok':'bad'}">${a==null?'Aapne option select nahi kiya':ok?'Sahi jawab':'Galat jawab'}</b>${pts(snap(x))}`,'pr'),bar)}}
+ if(T.rv&&T.rv[i]){const a=T.ans[i],ok=a===x.a;app.insertBefore(el(`<b class="${a==null?'':ok?'ok':'bad'}">${a==null?'Aapne option select nahi kiya':ok?'Sahi jawab':'Galat jawab'}</b>${pts(snap(x))}`,'pr'),bar);const pe=app.querySelector('.pr');if(pe)setTimeout(()=>pe.scrollIntoView({block:'center'}),50)}}
 const rb=run;
 run=function(){if(T&&!T.done&&T.practice==null)T.practice=/^Practice/.test(T.name);rb()};
 
