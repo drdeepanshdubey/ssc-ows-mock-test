@@ -5,7 +5,18 @@ const KIND=typeof SY!=='undefined'?'syn':'ows';
 const API='https://ibqupiuxjmidqzexbmjr.supabase.co/rest/v1',KEY='sb_publishable_LpuOeSy5v4EzB5KAAoMtmA__6ZFPGa3';
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(20)),b=>b.toString(16).padStart(2,'0')).join('');
-let OWNER=ls.get('ssc_owner');if(!OWNER||OWNER.length<16){OWNER=rid();ls.set('ssc_owner',OWNER)}
+let OWNER=ls.get('ssc_owner');const FRESH=!OWNER&&!(document.cookie.match(/ssc_owner=/));
+const ck=()=>{const m=document.cookie.match(/(?:^|; )ssc_owner=([0-9a-f]{40})/);return m&&m[1]};
+if(!OWNER||OWNER.length<16)OWNER=ck();
+if(!OWNER||OWNER.length<16)OWNER=rid();
+ls.set('ssc_owner',OWNER);
+const mirror=()=>{try{document.cookie='ssc_owner='+OWNER+'; max-age=31536000; path=/; SameSite=Lax'}catch(e){}
+ try{const q=indexedDB.open('ssc',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>{try{q.result.transaction('k','readwrite').objectStore('k').put(OWNER,'owner')}catch(e){}}}catch(e){}};
+if(!FRESH)mirror();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if(FRESH){let done=0;const fin=v=>{if(done)return;done=1;if(/^[0-9a-f]{40}$/.test(v||'')&&v!==OWNER){OWNER=v;ls.set('ssc_owner',v);mirror();try{home()}catch(e){}}else mirror()};
+ try{const q=indexedDB.open('ssc',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>fin();q.onsuccess=()=>{try{const g=q.result.transaction('k').objectStore('k').get('owner');g.onsuccess=()=>fin(g.result);g.onerror=()=>fin()}catch(e){fin()}}}catch(e){fin()}}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let SYNC='';
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nm=()=>ls.get('ssc_name')||'Candidate';

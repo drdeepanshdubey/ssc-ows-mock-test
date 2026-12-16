@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Synonym CBT Practice</title>
+<link rel="manifest" href="manifest-syn.json"><meta name="theme-color" content="#2f4f6f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"><title>Synonym CBT Practice</title>
 <style>
 :root{--bg:#f3f5f8;--card:#fff;--ink:#17202b;--mut:#5d6b7a;--line:#d5dce5;--acc:#1f5fbf;--ok:#1e8e4e;--bad:#c63d32;--mark:#7a48b8}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19212b;--ink:#e8edf3;--mut:#9aa8b8;--line:#2c3846;--acc:#5b98f0;--ok:#3fb574;--bad:#ee6f64;--mark:#a87fe0}}
@@ -198,4 +198,4 @@ home=function(){clearInterval(timer);cbt(true);app.innerHTML='';
  const c=el('<h2>Full syllabus mocks</h2>','card'),g=el('','grid');
  for(let k=0;k<NS;k++)g.append(btn('Mock '+(k+1)+(best['c'+k]!=null?' · '+best['c'+k]:''),()=>begin('Synonym Mock '+(k+1),shuf(ids(k)).map(mk),'c'+k,null,900)));c.append(g);app.append(c);scrollTo(0,0)};
 home();
-</script><script src="addon.js?v=2"></script></body></html>
+</script><script src="addon.js?v=3"></script></body></html>

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SSC OWS CBT Mock Test</title>
+<link rel="manifest" href="manifest-ows.json"><meta name="theme-color" content="#2f4f6f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon-192.png"><title>SSC OWS CBT Mock Test</title>
 <style>
 :root{--bg:#f3f5f8;--card:#fff;--ink:#17202b;--mut:#5d6b7a;--line:#d5dce5;--acc:#1f5fbf;--ok:#1e8e4e;--bad:#c63d32;--mark:#7a48b8}
 @media (prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19212b;--ink:#e8edf3;--mut:#9aa8b8;--line:#2c3846;--acc:#5b98f0;--ok:#3fb574;--bad:#ee6f64;--mark:#a87fe0}}
@@ -174,4 +174,4 @@ home=function(){baseHome();const c=el(`<h2>Aur mocks (${NM+1}–${XM})</h2><div 
  inp.type='number';inp.min=NM+1;inp.max=XM;inp.value=NM+1;inp.setAttribute('aria-label','Mock number');inp.style.cssText='width:120px;font:inherit;padding:8px;border:1px solid #b8c4d0;border-radius:3px';
  r.append(inp,btn('Start mock',()=>{const n=Math.max(NM+1,Math.min(XM,parseInt(inp.value)||NM+1));begin('CGL Mock '+n,xq(n-1),null,null,900)},'sv'));c.append(r);app.insertBefore(c,app.lastChild)};
 home();
-</script><script src="addon.js?v=2"></script></body></html>
+</script><script src="addon.js?v=3"></script></body></html>
