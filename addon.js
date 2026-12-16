@@ -18,6 +18,7 @@ if(FRESH){let done=0;const fin=v=>{if(done)return;done=1;if(/^[0-9a-f]{40}$/.tes
  try{const q=indexedDB.open('ssc',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>fin();q.onsuccess=()=>{try{const g=q.result.transaction('k').objectStore('k').get('owner');g.onsuccess=()=>fin(g.result);g.onerror=()=>fin()}catch(e){fin()}}}catch(e){fin()}}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 let SYNC='';
+try{if(localStorage.getItem('ssc_scheme')!=='3-1'){['owsf_best','synf_best'].forEach(k=>localStorage.removeItem(k));localStorage.setItem('ssc_scheme','3-1')}}catch(e){}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nm=()=>ls.get('ssc_name')||'Candidate';
 async function api(path,o={}){
@@ -96,10 +97,10 @@ const fmtT=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function review(meta,rows,v,fromHist){
  cbt(false);app.innerHTML='';const r=meta.r,n=meta.total,att=r.c+r.x,acc=att?Math.round(100*r.c/att):0;
  const pc=x=>n?(100*x/n).toFixed(1):0;
- const h=el(`<h1>${esc(meta.title)}: ${r.s} / ${n*2}</h1><div class="m">${meta.at?new Date(meta.at).toLocaleString('en-IN'):''}</div>
+ const h=el(`<h1>${esc(meta.title)}: ${r.s} / ${n*3}</h1><div class="m">${meta.at?new Date(meta.at).toLocaleString('en-IN'):''}</div>
  <div class="bar2"><i class="g" style="width:${pc(r.c)}%"></i><i class="rd" style="width:${pc(r.x)}%"></i><i class="sk" style="width:${pc(r.u)}%"></i></div>
  <div class="stat"><div><b class="ok">${r.c}</b>Right</div><div><b class="bad">${r.x}</b>Wrong</div><div><b>${r.u}</b>Skipped</div></div>
- <div class="m">Accuracy ${acc}% (attempted mein) · Attempted ${att}/${n} · Time ${fmtT(meta.dur||0)}${n?' · Avg '+Math.round((meta.dur||0)/n)+' sec/Q':''} · Negative marks: −${(r.x*.5).toFixed(1)}</div>`,'card rv');
+ <div class="m">Accuracy ${acc}% (attempted mein) · Attempted ${att}/${n} · Time ${fmtT(meta.dur||0)}${n?' · Avg '+Math.round((meta.dur||0)/n)+' sec/Q':''} · Negative marks: −${(r.x).toFixed(1)}</div>`,'card rv');
  app.append(h);
  /* category analysis */
  const cats={};rows.forEach(w=>{const c=(Q[BY[w.snap.w]]||{}).c||'-';(cats[c]=cats[c]||{r:0,x:0,s:0});cats[c][w.status=='right'?'r':w.status=='wrong'?'x':'s']++});
@@ -125,7 +126,7 @@ result=function(v){const r=score();
 async function history(){cbt(false);app.innerHTML='';const c=el('<h2>My attempts</h2><div class="m">Loading…</div>','card rv');app.append(c);
  try{const a=await api(`/attempts?select=*&kind=eq.${KIND}&order=started_at.desc&limit=100`);c.innerHTML='<h2>My attempts</h2>';
   if(!a.length)c.append(el('<div class="m">Abhi koi attempt nahi. Test submit karoge to yahan dikhega.</div>'));
-  a.forEach(t=>{const d=el(`<div><b>${esc(t.title)}</b><div class="m">${new Date(t.started_at).toLocaleString('en-IN')} · ${esc(t.mode)}<br><span class="ok">${t.right_n} R</span> · <span class="bad">${t.wrong_n} W</span> · ${t.skipped_n} S · Score ${t.score}/${t.total*2}</div></div>`,'hs'),b=el('','row');
+  a.forEach(t=>{const d=el(`<div><b>${esc(t.title)}</b><div class="m">${new Date(t.started_at).toLocaleString('en-IN')} · ${esc(t.mode)}<br><span class="ok">${t.right_n} R</span> · <span class="bad">${t.wrong_n} W</span> · ${t.skipped_n} S · Score ${t.score}/${t.total*3}</div></div>`,'hs'),b=el('','row');
    b.append(btn('Review',()=>openAttempt(t),'sv'),btn('Delete',async()=>{if(!confirm('Ye attempt delete karein?'))return;try{await api('/attempts?id=eq.'+t.id,{method:'DELETE'});history()}catch(e){alert('Delete fail: '+e.message)}}));d.append(b);c.append(d)});
  }catch(e){c.innerHTML='<h2>My attempts</h2><div class="bad">Backend se load nahi hua ('+esc(e.message)+')</div>'}
  c.append(btn('Home',home));scrollTo(0,0)}

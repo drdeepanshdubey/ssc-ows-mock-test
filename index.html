@@ -56,7 +56,7 @@ const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;
 const el=(h,c='')=>{const d=document.createElement('div');d.innerHTML=h;d.className=c;return d};
 const MS=MEGA/25;
 function home(){clearInterval(timer);app.innerHTML='';
- app.append(el(`<h1>SSC OWS Mock – From My Files</h1><div class="m">+2 correct · −0.50 wrong · 36 sec per question (25 Qs = 15 min) · answers only after Submit</div><div class="m">Words: 2 PDFs + 9 lecture transcripts. <a hidden data-x="extra.html" style="color:var(--acc)">Extra Practice (purane 600 words)</a></div>`,'card'));
+ app.append(el(`<h1>SSC OWS Mock – From My Files</h1><div class="m">+3 correct · −1 wrong · 36 sec per question (25 Qs = 15 min) · answers only after Submit</div><div class="m">Words: 2 PDFs + 9 lecture transcripts. <a hidden data-x="extra.html" style="color:var(--acc)">Extra Practice (purane 600 words)</a></div>`,'card'));
  if(T&&!T.done){const c=el('<h2>Unfinished test</h2>','card');c.append(btn('Resume '+T.name,run,'pri'));app.append(c)}
  const ex=el('<h2>SSC CGL Exam Mode</h2><div class="m">25 Qs · 15 min · milte-julte options</div>','card');ex.append(btn('Start CGL Exam Mode',examIntro,'pri'));app.append(ex);
  const mg=el(`<h2>Mega Bank: ${MEGA.toLocaleString('en-IN')} questions</h2><div class="m">${MS} tests × 25. Ye ${Q.length} words ke variations hain (4 formats, badalte options), ${MEGA.toLocaleString('en-IN')} alag words nahi. Agla test: ${nxt}</div>`,'card'),inp=document.createElement('input'),mr=el('','row');
@@ -75,7 +75,7 @@ const STEM='Select the option that can be used as a one-word substitute for the 
 function alike(a,b){let p=0,s=0;a=a.toLowerCase();b=b.toLowerCase();while(p<a.length&&a[p]==b[p])p++;while(s<a.length&&a.at(-1-s)==b.at(-1-s))s++;return Math.min(p,4)*1.5+Math.min(s,5)}
 function hardq(i){const c=Q.map((x,j)=>j).filter(j=>j!=i&&Q[j].c==Q[i].c&&!near(i,j)).map(j=>[j,alike(Q[i].w,Q[j].w)+Math.random()*2]).sort((a,b)=>b[1]-a[1]);
  const pick=[];for(const[j]of c){if(pick.every(k=>!near(j,k)))pick.push(j);if(pick.length==3)break}return build(i,0,pick,Math.random)}
-function examIntro(){app.innerHTML='';const c=el(`<h1>Instructions</h1><ol><li>25 questions, 50 marks, 15 minutes (sectional timer).</li><li>Correct +2, wrong −0.50, unattempted 0.</li><li>Timer khatam hote hi test apne aap submit hoga.</li><li><b>Save &amp; Next</b>: aage badhne ke liye. <b>Mark for Review &amp; Next</b>: baad mein dekhne ke liye.</li><li>Marked question mein answer chuna hai to wo count hoga.</li></ol><div class="m">Note: asli CGL English section mein OWS ke alawa dusre topics bhi hote hain. Ye sirf OWS ka sectional practice hai.</div>`,'card'),r=el('','row');
+function examIntro(){app.innerHTML='';const c=el(`<h1>Instructions</h1><ol><li>25 questions, 75 marks, 15 minutes (sectional timer).</li><li>Correct +3, wrong −1, unattempted 0.</li><li>Timer khatam hote hi test apne aap submit hoga.</li><li><b>Save &amp; Next</b>: aage badhne ke liye. <b>Mark for Review &amp; Next</b>: baad mein dekhne ke liye.</li><li>Marked question mein answer chuna hai to wo count hoga.</li></ol><div class="m">Note: asli CGL English section mein OWS ke alawa dusre topics bhi hote hain. Ye sirf OWS ka sectional practice hai.</div>`,'card'),r=el('','row');
  r.append(btn('‹ Back',home),btn('I am ready to begin',()=>{const p=ALL.filter(i=>Q[i].s.length>1||/[CLWN]/.test(Q[i].s));begin('CGL Exam Mode',shuf(p).slice(0,25).map(hardq),null,null);T.exam=true;T.end=T.t0+900000;put('owsf_live2',T);run()},'pri'));c.append(r);app.append(c);scrollTo(0,0)}
 function start(name,ids,set){begin(name+(rev?' (reverse)':''),shuf(ids).map(normal),set??null,null)}
 function begin(name,items,set,mt){const n=items.length;T={name,set,mt,items,ans:Array(n).fill(null),mk:Array(n).fill(false),vis:Array(n).fill(false),cur:0,end:Date.now()+n*30000,t0:Date.now(),done:false};run();scrollTo(0,0)}
@@ -96,9 +96,9 @@ function submit(){clearInterval(timer);if(!T.done){T.done=true;T.used=Math.round
  const w=new Set(wrong);T.items.forEach((x,k)=>{if(T.ans[k]===x.a)w.delete(Q[x.w].w);else w.add(Q[x.w].w)});wrong=[...w];put('owsf_wrong',wrong);
  if(T.set!=null){const s=score().s;if(best[T.set]==null||s>best[T.set]){best[T.set]=s;put('owsf_best',best)}}
  if(T.mt){nxt=Math.min(MS,T.mt+1);put('owsf_next',nxt)}put('owsf_live2',T)}result('all');scrollTo(0,0)}
-function score(){let c=0,x=0;T.items.forEach((q,k)=>{if(T.ans[k]!==null)T.ans[k]===q.a?c++:x++});return{c,x,u:T.items.length-c-x,s:c*2-x*.5}}
+function score(){let c=0,x=0;T.items.forEach((q,k)=>{if(T.ans[k]!==null)T.ans[k]===q.a?c++:x++});return{c,x,u:T.items.length-c-x,s:c*3-x}}
 function result(v){const r=score(),n=T.items.length;app.innerHTML='';
- app.append(el(`<h1>${T.name}: ${r.s} / ${n*2}</h1><div><span class="ok">Correct ${r.c}</span> · <span class="bad">Wrong ${r.x}</span> · Skipped ${r.u}<br>Accuracy ${r.c+r.x?Math.round(100*r.c/(r.c+r.x)):0}% · Time ${fmt(T.used||0)}</div>`,'card'));
+ app.append(el(`<h1>${T.name}: ${r.s} / ${n*3}</h1><div><span class="ok">Correct ${r.c}</span> · <span class="bad">Wrong ${r.x}</span> · Skipped ${r.u}<br>Accuracy ${r.c+r.x?Math.round(100*r.c/(r.c+r.x)):0}% · Time ${fmt(T.used||0)}</div>`,'card'));
  const f=el('','row');f.style.marginBottom='12px';[['all','All'],['wrong','Wrong'],['skip','Skipped']].forEach(([k,t])=>f.append(btn(t,()=>result(k),v==k?'pri':'')));f.append(btn('Home',home));app.append(f);
  T.items.forEach((x,k)=>{const q=Q[x.w],a=T.ans[k],ok=a===x.a;if(v=='wrong'&&(a===null||ok))return;if(v=='skip'&&a!==null)return;if(v=='hard'&&!q.h)return;
   const others=x.n.filter(j=>j!=x.w).map(j=>`<li><b>${Q[j].w}</b>: ${Q[j].d}</li>`).join('');
@@ -140,7 +140,7 @@ draw=function(){const i=T.cur,x=T.items[i],N=T.items.length;T.vis[i]=true;put('o
  app.append(el('<b>'+LOGO+'OWS CBT Practice · CGL pattern</b><span>Unofficial · not affiliated with SSC</span>','hd'));
  const s=el(`<span class="tab">One Word Substitution</span><b>Time Left: <span id="tm">${fmt(Math.max(0,Math.ceil((T.end-Date.now())/1000)))}</span></b>`,'sec');app.append(s);
  const w=el('','wrap'),main=el(''),side=el('','side');
- main.append(el(`<span>Question No. ${i+1}</span><span><span style="color:#2e9e45">+2.0</span> / <span style="color:#d9452f">−0.50</span></span>`,'qh'));
+ main.append(el(`<span>Question No. ${i+1}</span><span><span style="color:#2e9e45">+3.0</span> / <span style="color:#d9452f">−1.00</span></span>`,'qh'));
  const b=el(`<p style="margin-top:0">${x.f==0?STEM:x.f==1?'Select the most appropriate meaning of the given word.':x.s}</p>${x.f<2?`<p><b>${x.s}</b></p>`:''}`,'qb'),sel=T.tmp??T.ans[i];
  x.o.forEach((o,k)=>{const l=document.createElement('label');l.className='rad';const r=document.createElement('input');r.type='radio';r.name='o';r.checked=sel===k;r.onchange=()=>T.tmp=k;const t=document.createElement('span');t.textContent=o;l.append(r,t);b.append(l)});main.append(b);
  const c=counts(),lg=el('','lg');NAMES.forEach(([k,t])=>lg.append(el(`<span class="k ${k}">${c[k]}</span>${t}`)));side.append(lg,el('<b style="display:block;margin-bottom:8px">Question Palette</b>'));
@@ -152,7 +152,7 @@ const oldHome=home;home=function(){cbt(false);oldHome();app.firstChild.insertAdj
 /* every test starts from the instructions page */
 const realBegin=begin;
 begin=function(name,items,set,mt,secs){cbt(true);app.innerHTML='';const n=items.length,mins=(secs||n*36)/60;
- const c=el(`<h2>${LOGO}General Instructions</h2><p class="m">Unofficial practice test. Not affiliated with or endorsed by the Staff Selection Commission.</p><div class="m">${name} · ${n} questions · ${n*2} marks · ${+mins.toFixed(1)} minutes</div><ol><li>The countdown timer is at the top. The test is submitted automatically when it reaches zero.</li><li>Each correct answer: +2. Each wrong answer: −0.50. No answer: 0.</li><li>Select an option and click <b>Save &amp; Next</b>. An option that is not saved is <b>not counted</b>.</li><li><b>Mark for Review &amp; Next</b> keeps your selected answer and counts it.</li><li><b>Clear Response</b> removes the saved answer.</li><li>Click a number in the Question Palette to jump to it (this does not save).</li></ol><p><b>Question Palette:</b></p>${NAMES.map(([k,t])=>`<p style="margin:6px 0"><span class="k ${k}">1</span>${t}</p>`).join('')}<label class="rad"><input type="checkbox" id="ok"><span>I have read and understood the instructions.</span></label>`,'card'),r=el('','row');
+ const c=el(`<h2>${LOGO}General Instructions</h2><p class="m">Unofficial practice test. Not affiliated with or endorsed by the Staff Selection Commission.</p><div class="m">${name} · ${n} questions · ${n*3} marks · ${+mins.toFixed(1)} minutes</div><ol><li>The countdown timer is at the top. The test is submitted automatically when it reaches zero.</li><li>Each correct answer: +3. Each wrong answer: −1. No answer: 0.</li><li>Select an option and click <b>Save &amp; Next</b>. An option that is not saved is <b>not counted</b>.</li><li><b>Mark for Review &amp; Next</b> keeps your selected answer and counts it.</li><li><b>Clear Response</b> removes the saved answer.</li><li>Click a number in the Question Palette to jump to it (this does not save).</li></ol><p><b>Question Palette:</b></p>${NAMES.map(([k,t])=>`<p style="margin:6px 0"><span class="k ${k}">1</span>${t}</p>`).join('')}<label class="rad"><input type="checkbox" id="ok"><span>I have read and understood the instructions.</span></label>`,'card'),r=el('','row');
  const s=btn('I am ready to begin',()=>{realBegin(name,items,set,mt);T.end=T.t0+(secs||n*36)*1000;put('owsf_live2',T);run()},'sv');s.disabled=true;r.append(btn('Back',home),s);c.append(r);app.append(c);c.querySelector('#ok').onchange=e=>s.disabled=!e.target.checked;scrollTo(0,0)};
 examIntro=function(){const p=ALL.filter(i=>/[CLWN]/.test(Q[i].s)||Q[i].s.length>1);begin('CGL Exam Mode',shuf(p).slice(0,25).map(hardq),null,null,900)};
 /* ---- CGL-only home ---- */
@@ -161,7 +161,7 @@ const mockIds=k=>{const a=ALL.slice(k*25,k*25+25);return a.length<25?a.concat(AL
 const mock=k=>begin('CGL Mock '+(k+1),shuf(mockIds(k)).map(hardq),'c'+k,null,900);
 home=function(){clearInterval(timer);cbt(true);app.innerHTML='';
  app.append(el('<b>'+LOGO+'OWS CBT Practice · CGL pattern</b><span>Unofficial · not affiliated with SSC</span>','hd'));
- app.append(el(`<h2>One Word Substitution</h2><div>25 questions · 50 marks · 15 minutes · +2 / −0.50</div><div class="m">${Q.length} words · ${NM} mocks</div>`,'card'));
+ app.append(el(`<h2>One Word Substitution</h2><div>25 questions · 75 marks · 15 minutes · +3 / −1</div><div class="m">${Q.length} words · ${NM} mocks</div>`,'card'));
  if(T&&!T.done){const c=el('<h2>Unfinished test</h2>','card');c.append(btn('Resume '+T.name,run,'sv'));app.append(c)}
  const r=el('<h2>Random CGL Mock</h2>','card');r.append(btn('Start Random Mock',()=>begin('CGL Random Mock',shuf(ALL).slice(0,25).map(hardq),null,null,900),'sv'));app.append(r);
  const c=el('<h2>Full syllabus mocks</h2><div class="m">Saare mocks do to har word kam se kam ek baar aayega.</div>','card'),g=el('','grid');
@@ -174,4 +174,4 @@ home=function(){baseHome();const c=el(`<h2>Aur mocks (${NM+1}–${XM})</h2><div 
  inp.type='number';inp.min=NM+1;inp.max=XM;inp.value=NM+1;inp.setAttribute('aria-label','Mock number');inp.style.cssText='width:120px;font:inherit;padding:8px;border:1px solid #b8c4d0;border-radius:3px';
  r.append(inp,btn('Start mock',()=>{const n=Math.max(NM+1,Math.min(XM,parseInt(inp.value)||NM+1));begin('CGL Mock '+n,xq(n-1),null,null,900)},'sv'));c.append(r);app.insertBefore(c,app.lastChild)};
 home();
-</script><script src="addon.js?v=3"></script></body></html>
+</script><script src="addon.js?v=4"></script></body></html>
