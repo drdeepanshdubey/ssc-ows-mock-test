@@ -174,4 +174,4 @@ home=function(){baseHome();const c=el(`<h2>Aur mocks (${NM+1}–${XM})</h2><div 
  inp.type='number';inp.min=NM+1;inp.max=XM;inp.value=NM+1;inp.setAttribute('aria-label','Mock number');inp.style.cssText='width:120px;font:inherit;padding:8px;border:1px solid #b8c4d0;border-radius:3px';
  r.append(inp,btn('Start mock',()=>{const n=Math.max(NM+1,Math.min(XM,parseInt(inp.value)||NM+1));begin('CGL Mock '+n,xq(n-1),null,null,900)},'sv'));c.append(r);app.insertBefore(c,app.lastChild)};
 home();
-</script></body></html>
+</script><script src="addon.js?v=1"></script></body></html>
